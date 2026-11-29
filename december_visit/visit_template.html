@@ -1,0 +1,815 @@
+<title>December Visit 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: flights, a timeline of who is where, an hourly view, a map of every place, then the day-by-day itinerary and open items. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d9dfe7; --weekend:#eef1f6;
+  --seine:#1f4f7a; --gold:#b9811c; --gold-soft:#f6ecd8;
+  --p-us:#2f5f8f; --p-guest:#a8472f; --p-both:#3d6b4a; --p-tbd:#c7ced8;
+  --warn-bg:#fff4dc; --warn-ink:#7a5410;
+  --m-sea:#dbe5ee; --m-land:#f8f9fb; --m-border:#b8c2cf; --m-river:#9dbad6; --m-metro:#6b3fa0; --m-rer:#3d7ab8; --m-label:#8a94a3;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#171e28; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2a3442; --weekend:#1c2430;
+  --seine:#7fb2e0; --gold:#c9963a; --gold-soft:#2c2416;
+  --p-us:#3f74a8; --p-guest:#b5583f; --p-both:#4b7f5a; --p-tbd:#3a4452;
+  --warn-bg:#2e2412; --warn-ink:#f0c879;
+  --m-sea:#0d1a26; --m-land:#1a222d; --m-border:#3a4656; --m-river:#2f5577; --m-metro:#a07ad0; --m-rer:#6aa5dd; --m-label:#6d7888;
+  color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#171e28; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2a3442; --weekend:#1c2430;
+  --seine:#7fb2e0; --gold:#c9963a; --gold-soft:#2c2416;
+  --p-us:#3f74a8; --p-guest:#b5583f; --p-both:#4b7f5a; --p-tbd:#3a4452;
+  --warn-bg:#2e2412; --warn-ink:#f0c879;
+  --m-sea:#0d1a26; --m-land:#1a222d; --m-border:#3a4656; --m-river:#2f5577; --m-metro:#a07ad0; --m-rer:#6aa5dd; --m-label:#6d7888;
+  color-scheme:dark }
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,6vw,44px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:700}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+a{color:var(--seine)}
+a:focus-visible,.pin:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lede{color:var(--muted);max-width:62ch}
+.hint{font-size:13px;color:var(--muted);max-width:75ch}
+.section{display:flex;flex-direction:column;gap:12px}
+header{display:flex;flex-direction:column;gap:12px}
+.flights{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:6px}
+.flight{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.flight .route{font-family:var(--mono);font-size:20px;font-weight:500;letter-spacing:.02em}
+.flight .route span{color:var(--muted);font-size:15px;margin:0 6px}
+.flight small{color:var(--muted);font-size:13px}
+.maplink{font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;margin-left:4px}
+.maplink:hover{text-decoration:underline}
+
+[hidden]{display:none!important}
+/* Tabs */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:4px;overflow-x:auto;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:-20px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:8px 14px;border-radius:8px;white-space:nowrap}
+.tabs a:hover{color:var(--ink);background:var(--weekend)}
+.tabs a[aria-selected="true"]{color:var(--surface);background:var(--ink)}
+.tabs a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.panel{display:flex;flex-direction:column;gap:44px}
+
+/* Timeline */
+.tl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.tl{display:grid;grid-template-columns:112px repeat(10,minmax(66px,1fr));grid-template-rows:auto repeat(4,auto);row-gap:8px;min-width:780px;padding:14px 14px 16px 0;position:relative}
+.wk{grid-row:1 / -1;background:var(--weekend);border-radius:6px}
+.dh{grid-row:1;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);position:relative;z-index:1;padding-bottom:4px}
+.dh b{display:block;font-size:17px;font-weight:500;color:var(--ink)}
+.dh.we{color:var(--gold)}
+.rl{grid-column:1;align-self:center;padding-left:14px;font-weight:600;font-size:13px;position:relative;z-index:1;line-height:1.25}
+.rl small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.bar{position:relative;z-index:1;margin-inline:3px;border-radius:8px;padding:7px 10px;color:#fff;font-size:12.5px;line-height:1.3;min-width:0;overflow:hidden}
+.bar b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar span{display:block;font-size:11.5px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-home{background:var(--p-both)} .b-us{background:var(--p-us)} .b-guest{background:var(--p-guest)} .b-trip{background:var(--gold)}
+.b-maybe{background:transparent;border:1.5px dashed var(--muted);color:var(--ink)}
+.b-maybe span{color:var(--muted);opacity:1}
+.hl{position:relative;z-index:1;margin-inline:3px;align-self:start;border-radius:6px;padding:5px 8px;font-size:11.5px;line-height:1.3;background:var(--gold-soft);color:var(--ink);border:1px solid var(--line);min-width:0}
+.hl b{display:block;font-size:12px}
+.hl.maybe{border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend.plain{border:0;padding:0}
+
+/* Hourly view */
+.hr-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.hr{min-width:900px;padding:12px 14px 14px 0;display:flex;flex-direction:column;gap:6px}
+.hr-row{display:grid;grid-template-columns:76px 1fr;align-items:center}
+.hr-day{padding-left:14px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.2}
+.hr-day b{display:block;font-size:15px;font-weight:500;color:var(--ink)}
+.hr-day.we b{color:var(--gold)}
+.hr-track{position:relative;height:44px;border-radius:6px;background-color:var(--bg);
+  background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(100% / 18) 100%}
+.hr-axis{position:relative;height:18px}
+.hr-axis span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--muted)}
+.blk{position:absolute;top:3px;bottom:3px;border-radius:6px;border:0;padding:3px 7px;color:#fff;font:inherit;font-size:11.5px;line-height:1.25;text-align:left;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.blk small{display:block;font-family:var(--mono);font-size:10px;opacity:.85}
+.blk:hover,.blk:focus-visible{outline:2px solid var(--ink);outline-offset:1px;z-index:2}
+.k-all{background:var(--p-both)} .k-guest{background:var(--p-guest)} .k-split{background:var(--p-us)} .k-trip{background:var(--gold)}
+.k-travel{background:repeating-linear-gradient(135deg,var(--p-us) 0 8px,var(--p-guest) 8px 16px)}
+.k-tbd{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.k-tbd small{color:var(--muted);opacity:1}
+.tip{position:fixed;z-index:50;max-width:300px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(10,20,35,.18);font-size:13px;pointer-events:none;display:flex;flex-direction:column;gap:6px}
+.tip .t-time{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.tip .t-title{font-family:var(--display);font-weight:600;font-size:15px;line-height:1.2}
+.tip ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.tip li{display:grid;grid-template-columns:10px 96px 1fr;gap:6px;align-items:baseline}
+.tip li i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tip li b{font-weight:600;font-size:12px}
+
+/* Map */
+.maps{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media (min-width:860px){.maps{grid-template-columns:1.05fr 1fr}}
+.map-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.map-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.map-box .cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.map-box .cap h3{font-size:15px}
+.map-svg{display:block;width:100%;height:auto}
+.m-sea{fill:var(--m-sea)} .m-land{fill:var(--m-land);stroke:var(--m-border);stroke-width:.7;stroke-linejoin:round}
+.m-lake{fill:var(--m-sea);stroke:var(--m-river);stroke-width:.5}
+.m-river{fill:none;stroke:var(--m-river);stroke-width:1}
+.m-seine{fill:none;stroke:var(--m-river);stroke-width:14;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.m-country{font:600 10px var(--body);fill:var(--m-label);letter-spacing:2px;text-anchor:middle}
+.m-note{font:500 10.5px var(--body);fill:var(--muted)}
+.m-river-label{font:italic 500 12px var(--body);fill:var(--m-river)}
+.r{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.r-car-loire,.r-car-chartres{stroke:var(--gold);stroke-width:3}
+.r-car-cdg{stroke:var(--p-both);stroke-width:3}
+.r-train-bp,.r-train-bp2,.r-train-bp3{stroke:var(--p-guest);stroke-dasharray:7 5}
+.r-train-us{stroke:var(--p-us);stroke-dasharray:7 5}
+.r-flight{stroke:var(--muted);stroke-dasharray:2 5;stroke-width:2}
+.r-cruise{stroke:var(--gold);stroke-width:4;stroke-dasharray:10 5}
+.r-metro{stroke:var(--m-metro);stroke-width:3}
+.r-rer{stroke:var(--m-rer);stroke-width:3}
+.pin{cursor:pointer}
+.pin .hit{fill:transparent}
+.pin .dot{fill:var(--ink);stroke:var(--surface);stroke-width:2.5;transition:r .12s}
+.pin-home .dot{fill:var(--p-both)}
+.pin-maybe .dot{fill:var(--surface);stroke:var(--ink);stroke-width:2;stroke-dasharray:3 2}
+.pin-small .dot{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.pin text{font:600 12.5px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--m-land);stroke-width:3.5px;stroke-linejoin:round}
+.pin:hover .dot,.pin:focus .dot,.pin.on .dot{fill:var(--gold);stroke:var(--surface)}
+.route-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px;padding:12px 14px;font-size:12.5px;color:var(--muted)}
+.route-key span{display:flex;align-items:center;gap:8px}
+.route-key svg{flex:none}
+.card{position:fixed;z-index:60;width:260px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(10,20,35,.22);overflow:hidden;pointer-events:none;display:flex;flex-direction:column}
+.card.pinned{pointer-events:auto}
+.card img{display:block;width:100%;height:150px;object-fit:cover;background:var(--weekend)}
+.card .c-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.card .c-name{font-family:var(--display);font-weight:600;font-size:16px;line-height:1.2;padding-right:22px}
+.card ul{margin:0;padding-left:16px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.card .c-links{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:2px}
+.card .c-close{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--surface);color:var(--ink);font-size:15px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+
+
+/* Budget */
+.bud-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.bud-tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.bud-tile b{font-family:var(--display);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.bud-tile small{color:var(--muted);font-size:13px}
+.bud-chart{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bg-row{display:grid;grid-template-columns:110px 1fr 130px;gap:10px;align-items:center;font-size:13px}
+.bg-lab{font-weight:600}
+.bg-track{position:relative;height:14px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bg-lo,.bg-hi{position:absolute;top:0;bottom:0;transition:left .2s,width .2s}
+.bg-lo{left:0;background:var(--seine);border-radius:4px 0 0 4px}
+.bg-hi{background:var(--seine);opacity:.35}
+.bg-val{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.bud-legend{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+.bud-legend span{display:inline-flex;align-items:center;gap:6px}
+.bud-legend i{position:static;display:inline-block;width:14px;height:10px;border-radius:2px}
+.bud-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.bud-tools button{font:inherit;font-size:13px;font-weight:600;color:var(--seine);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+.bud-tools button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bud-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.bud{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+.bud th,.bud td{padding:8px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.bud thead th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.bud .ck{width:22px;padding-right:0}
+.bud input[type=checkbox]{width:17px;height:17px;margin:2px 0 0;accent-color:var(--seine);cursor:pointer}
+.bud label{cursor:pointer;display:block}
+.bud .num{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.bud tr.grp th,.bud tr.grp td{background:var(--weekend);font-weight:600}
+.bud tr.grp th{padding-left:14px}
+.bud .it{display:block}
+.bud .nt{display:block;font-size:12.5px;color:var(--muted)}
+.bud tr.off .it,.bud tr.off .num{color:var(--muted);text-decoration:line-through}
+.bud tfoot th,.bud tfoot td{font-weight:700;border-bottom:0;font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:520px){.bg-row{grid-template-columns:90px 1fr;}.bg-val{grid-column:2;text-align:left}}
+
+/* Itinerary */
+.week{display:flex;flex-direction:column;gap:14px}
+.week-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.week-head .eyebrow{white-space:nowrap}
+.day{display:grid;grid-template-columns:92px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.day:last-child{border-bottom:none}
+.date{font-family:var(--mono);line-height:1.2}
+.date b{display:block;font-size:24px;font-weight:500}
+.date small{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.day-body{min-width:0;display:flex;flex-direction:column;gap:8px}
+.who{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;color:#fff}
+.tag.us{background:var(--p-us)} .tag.guest{background:var(--p-guest)} .tag.all{background:var(--p-both)} .tag.trip{background:var(--gold)} .tag.tbd{background:var(--p-tbd);color:var(--ink)}
+.day ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.day li::marker{color:var(--muted)}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;font-size:14px;margin:2px 0}
+.facts dt{color:var(--muted);font-size:13px}
+.facts dd{margin:0;min-width:0}
+.mono{font-family:var(--mono);font-size:13px}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:6px;padding:8px 12px;font-size:13.5px}
+.feature{background:var(--gold-soft);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opt{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.opt h4{margin:0;font-family:var(--display);font-size:15px;font-weight:600}
+.opt p{font-size:13.5px;color:var(--muted)}
+
+.todo{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.todo li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+.box{width:16px;height:16px;border:1.5px solid var(--muted);border-radius:4px;margin-top:3px}
+.sources{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.sources a{word-break:break-word}
+
+@media (max-width:520px){
+  .day{grid-template-columns:1fr;gap:6px}
+  .date b{display:inline;font-size:20px;margin-right:6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Palaiseau · Sun 6 – Tue 15 Dec 2026</span>
+  <h1>December Visit 2026</h1>
+  <p class="lede">Brianna and Phil are visiting Alexandra and me in Palaiseau for ten days. This page puts the whole visit in one place: the days we spend together, the trips they take on their own, and our own trip to Geneva. Items marked TBD or "maybe" are still open.</p>
+  <div class="flights">
+    <div class="flight">
+      <span class="eyebrow">Arrival · Delta DL98</span>
+      <span class="route">CVG<span>→</span>CDG</span>
+      <small>Leaves Cincinnati Sat 5 Dec 18:30 · lands CDG Terminal 2E <b>Sun 6 Dec 08:40</b></small>
+    </div>
+    <div class="flight">
+      <span class="eyebrow">Departure · Delta DL97</span>
+      <span class="route">CDG<span>→</span>CVG</span>
+      <small>Leaves CDG Terminal 2E <b>Tue 15 Dec 12:10</b> · lands Cincinnati about 15:15</small>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections"><a href="#overview" role="tab" data-tab="overview">Overview</a><a href="#hourly" role="tab" data-tab="hourly">Hour by hour</a><a href="#map" role="tab" data-tab="map">Map</a><a href="#itinerary" role="tab" data-tab="itinerary">Itinerary</a><a href="#budget" role="tab" data-tab="budget">Budget</a><a href="#todo" role="tab" data-tab="todo">To do</a></nav>
+
+<div class="panel" data-tab="overview" role="tabpanel">
+<section class="section" aria-labelledby="glance-h">
+  <h2 id="glance-h">Who is where</h2>
+  <div class="tl-wrap">
+    <div class="tl" role="img" aria-label="Timeline of the visit from 6 to 15 December">
+      <div class="wk" style="grid-column:2"></div>
+      <div class="wk" style="grid-column:8 / span 2"></div>
+
+      <div class="dh we" style="grid-column:2">Sun<b>6</b></div>
+      <div class="dh" style="grid-column:3">Mon<b>7</b></div>
+      <div class="dh" style="grid-column:4">Tue<b>8</b></div>
+      <div class="dh" style="grid-column:5">Wed<b>9</b></div>
+      <div class="dh" style="grid-column:6">Thu<b>10</b></div>
+      <div class="dh" style="grid-column:7">Fri<b>11</b></div>
+      <div class="dh we" style="grid-column:8">Sat<b>12</b></div>
+      <div class="dh we" style="grid-column:9">Sun<b>13</b></div>
+      <div class="dh" style="grid-column:10">Mon<b>14</b></div>
+      <div class="dh" style="grid-column:11">Tue<b>15</b></div>
+
+      <div class="rl" style="grid-row:2">Brianna &amp; Phil</div>
+      <div class="bar b-home" style="grid-row:2;grid-column:2"><b>Land 08:40</b><span>CDG T2E</span></div>
+      <div class="bar b-guest" style="grid-row:2;grid-column:3"><b>Paris</b><span>Noah Kahan</span></div>
+      <div class="bar b-guest" style="grid-row:2;grid-column:4 / span 2"><b>Dortmund</b><span>Train Tue AM · match Wed</span></div>
+      <div class="bar b-guest" style="grid-row:2;grid-column:6 / span 2"><b>Amsterdam</b><span>Train Thu AM · 2 nights</span></div>
+      <div class="bar b-trip" style="grid-row:2;grid-column:8 / span 2"><b>Loire Valley</b><span>Train back Sat AM, then Chambord</span></div>
+      <div class="bar b-trip" style="grid-row:2;grid-column:10"><b>Chartres</b><span>Day + lights</span></div>
+      <div class="bar b-guest" style="grid-row:2;grid-column:11"><b>Fly 12:10</b><span>RER B to CDG</span></div>
+
+      <div class="rl" style="grid-row:3">Dylan</div>
+      <div class="bar b-home" style="grid-row:3;grid-column:2 / span 3"><b>Palaiseau</b><span>CDG pick-up Sun · home office Mon–Tue</span></div>
+      <div class="bar b-us" style="grid-row:3;grid-column:5 / span 3"><b>Geneva</b><span>Train 08:18 Wed · back late Fri</span></div>
+      <div class="bar b-trip" style="grid-row:3;grid-column:8 / span 2"><b>Loire Valley</b><span>Gare du Nord pick-up · night in Amboise</span></div>
+      <div class="bar b-trip" style="grid-row:3;grid-column:10"><b>Chartres</b><span>Driving</span></div>
+      <div class="bar b-home" style="grid-row:3;grid-column:11"><b>Palaiseau</b><span>Home office</span></div>
+
+      <div class="rl" style="grid-row:4">Alexandra</div>
+      <div class="bar b-home" style="grid-row:4;grid-column:2 / span 3"><b>Palaiseau &amp; CEA</b><span>At work Mon–Tue</span></div>
+      <div class="bar b-us" style="grid-row:4;grid-column:5 / span 3"><b>Geneva</b><span>With Dylan</span></div>
+      <div class="bar b-trip" style="grid-row:4;grid-column:8 / span 2"><b>Loire Valley</b><span>All four</span></div>
+      <div class="bar b-maybe" style="grid-row:4;grid-column:10"><b>CEA</b><span>Dinner?</span></div>
+      <div class="bar b-home" style="grid-row:4;grid-column:11"><b>CEA</b><span>At work</span></div>
+
+      <div class="rl" style="grid-row:5">Highlights<small>evenings</small></div>
+      <div class="hl maybe" style="grid-row:5;grid-column:2"><b>Seine boat?</b>If not too tired</div>
+      <div class="hl" style="grid-row:5;grid-column:3"><b>Noah Kahan</b>Accor Arena</div>
+      <div class="hl" style="grid-row:5;grid-column:4"><b>Eurostar</b>To Dortmund</div>
+      <div class="hl" style="grid-row:5;grid-column:5"><b>Kick-off 21:00</b>Signal Iduna Park</div>
+      <div class="hl" style="grid-row:5;grid-column:6"><b>Light Festival</b>Amsterdam canals</div>
+      <div class="hl" style="grid-row:5;grid-column:8"><b>Amboise</b>Château lit up</div>
+      <div class="hl" style="grid-row:5;grid-column:10"><b>Chartres en Lumières</b>From nightfall</div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--p-both)"></i>At home or together</span>
+      <span><i style="background:var(--p-us)"></i>Dylan &amp; Alexandra away</span>
+      <span><i style="background:var(--p-guest)"></i>Brianna &amp; Phil on their own</span>
+      <span><i style="background:var(--gold)"></i>Road trip together</span>
+      <span><i style="border:1.5px dashed var(--muted)"></i>Not decided yet</span>
+    </div>
+  </div>
+</section>
+
+</div>
+<div class="panel" data-tab="hourly" role="tabpanel" hidden>
+<section class="section" aria-labelledby="hourly-h">
+  <h2 id="hourly-h">Hour by hour</h2>
+  <p class="hint">Each block is the main thing happening at that time. Hover over a block, or tap it on a phone, to see where each of us is. The times are a rough plan, not bookings, except for the flights and trains.</p>
+  <div class="hr-wrap"><div class="hr" id="hourly"></div></div>
+  <div class="legend plain">
+    <span><i style="background:var(--p-both)"></i>All four together</span>
+    <span><i style="background:var(--p-guest)"></i>Brianna &amp; Phil on their own</span>
+    <span><i style="background:var(--p-us)"></i>Dylan &amp; Alexandra away</span>
+    <span><i style="background:var(--gold)"></i>Road trip</span>
+    <span><i style="background:repeating-linear-gradient(135deg,var(--p-us) 0 4px,var(--p-guest) 4px 8px)"></i>Both pairs travelling</span>
+    <span><i style="border:1.5px solid var(--muted)"></i>Maybe, or not decided</span>
+  </div>
+  <div class="tip" id="tip" hidden></div>
+</section>
+
+</div>
+<div class="panel" data-tab="map" role="tabpanel" hidden>
+<section class="section" aria-labelledby="map-h">
+  <h2 id="map-h">Map</h2>
+  <p class="hint">Every place on the visit, with the routes between them. Hover over a point to see a photo and when we are there. Click or tap it to keep the card open and get a Google Maps link. The car routes follow the real roads. The train lines are drawn through the main stations on the way, so they are only approximate.</p>
+  <div class="maps">
+    <div class="map-box">
+      <div class="cap"><h3>The whole trip</h3><span class="eyebrow">France · Germany · Netherlands · Switzerland</span></div>
+      {{OVERVIEW}}
+    </div>
+    <div class="map-col">
+      <div class="map-box">
+        <div class="cap"><h3>Central Paris</h3><span class="eyebrow">About 10 km across</span></div>
+        {{PARIS}}
+      </div>
+      <div class="map-box">
+        <div class="route-key">
+          <span><svg width="34" height="8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/></svg>Our car: Loire Valley and Chartres</span>
+          <span><svg width="34" height="8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--p-both)" stroke-width="3" stroke-linecap="round"/></svg>Our car: CDG pick-up on Sun 6</span>
+          <span><svg width="34" height="8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--p-guest)" stroke-width="2.6" stroke-dasharray="7 5"/></svg>Brianna &amp; Phil: Paris – Dortmund – Amsterdam – Paris</span>
+          <span><svg width="34" height="8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--p-us)" stroke-width="2.6" stroke-dasharray="7 5"/></svg>Dylan &amp; Alexandra: TGV Lyria to Geneva</span>
+          <span><svg width="34" height="8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/></svg>Flight DL98 from Cincinnati</span>
+          <span><svg width="34" height="8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--gold)" stroke-width="4" stroke-dasharray="10 5"/></svg>Seine boat loop</span>
+          <span><svg width="34" height="8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--m-metro)" stroke-width="3"/></svg>Metro 14: Bercy – Châtelet</span>
+          <span><svg width="34" height="8"><line x1="2" y1="4" x2="32" y2="4" stroke="var(--m-rer)" stroke-width="3"/></svg>RER B: Palaiseau – Paris – CDG</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="card" hidden></div>
+</section>
+
+</div>
+<div class="panel" data-tab="itinerary" role="tabpanel" hidden>
+<!-- PART 1 -->
+<section class="week" aria-labelledby="w1">
+  <div class="week-head"><h2 id="w1">Arrival and Paris</h2><span class="eyebrow">Sun 6 – Mon 7 Dec</span></div>
+
+  <article class="day">
+    <div class="date"><small>Sun</small><b>6</b><small>Dec</small></div>
+    <div class="day-body">
+      <div class="who"><span class="tag all">All four</span><span class="tag tbd">Boat: maybe</span></div>
+      <h3>Brianna and Phil land, and maybe a boat on the Seine</h3>
+      <dl class="facts">
+        <dt>Flight</dt><dd><span class="mono">Delta DL98</span> · lands at CDG Terminal 2E<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=CDG+Terminal+2E" target="_blank" rel="noopener">Map ↗</a> at 08:40, after an overnight flight from Cincinnati</dd>
+      </dl>
+      <p>A pick-up by car is the easiest way home with luggage. CDG to Palaiseau takes about an hour on a Sunday morning. The RER B also runs straight from CDG to Palaiseau in about 1 h 15 min. The middle of the day is for a nap, lunch and a short walk.</p>
+      <div class="feature">
+        <span class="eyebrow">Sunday evening, maybe · a covered boat on the Seine</span>
+        <p>If Brianna and Phil are not too tired, all four of us go into Paris for a glass-covered, heated boat on the Seine. It is dark by about 17:15, so the bridges and monuments are lit for the whole cruise. The Eiffel Tower sparkles for five minutes at the start of every hour. They will have slept only on the plane, so we decide on the day. For the same reason, the one-hour sightseeing cruise suits this evening better than a long dinner cruise.</p>
+        <div class="options">
+          <div class="opt">
+            <h4>Bateaux-Mouches</h4>
+            <p>Leaves from Pont de l'Alma.<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Bateaux-Mouches+Pont+de+l%27Alma+Paris" target="_blank" rel="noopener">Map ↗</a> The boat is fully glazed and heated. The sightseeing cruise lasts about 1 h 10 min. It is the oldest operator, running since 1949.</p>
+          </div>
+          <div class="opt">
+            <h4>Bateaux Parisiens</h4>
+            <p>Leaves from the foot of the Eiffel Tower.<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Bateaux+Parisiens+Port+de+la+Bourdonnais+Paris" target="_blank" rel="noopener">Map ↗</a> The lounges are glass-enclosed and heated. A one-hour sightseeing cruise, or an early 18:15 dinner cruise (1 h 15 min) from about €99 per person.</p>
+          </div>
+          <div class="opt">
+            <h4>Paris en Scène</h4>
+            <p>The budget dinner cruise, listed from about €65 per person without drinks.</p>
+          </div>
+        </div>
+        <p style="font-size:13.5px">The one-hour sightseeing cruises are the cheap option, typically about €20 per person. Prices come from listings, so check the operator's site for 6 Dec. There is no other evening when all four of us are free in Paris, so if Sunday is too much, the boat is skipped.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="day">
+    <div class="date"><small>Mon</small><b>7</b><small>Dec</small></div>
+    <div class="day-body">
+      <div class="who"><span class="tag guest">Brianna &amp; Phil</span></div>
+      <h3>Paris, then Noah Kahan at the Accor Arena</h3>
+      <dl class="facts">
+        <dt>Venue</dt><dd>Accor Arena (Bercy), 8 boulevard de Bercy, Paris 12e.<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Accor+Arena+Paris" target="_blank" rel="noopener">Map ↗</a> Metro 14 or 6 to Bercy.</dd>
+        <dt>Time</dt><dd>Not confirmed. Listings give 19:00, 20:00 or 21:00, so check the ticket.</dd>
+        <dt>Tour</dt><dd>The Great Divide Tour. This is the last night of the European leg and the only date in France.</dd>
+      </dl>
+      <p>During the day Alexandra is at work at CEA and I work from home, so Brianna and Phil explore Paris on their own. Alexandra and I will probably skip the concert. For the trip home they take Metro 14 from Bercy to Châtelet, then the RER B south to Palaiseau. The last RER B trains leave Paris a little after midnight, so they should check the time before the encore.</p>
+    </div>
+  </article>
+</section>
+
+<!-- PART 2 -->
+<section class="week" aria-labelledby="w2">
+  <div class="week-head"><h2 id="w2">Dortmund, Amsterdam and Geneva</h2><span class="eyebrow">Tue 8 – Fri 11 Dec</span></div>
+
+  <article class="day">
+    <div class="date"><small>Tue</small><b>8</b><small>Dec</small></div>
+    <div class="day-body">
+      <div class="who"><span class="tag guest">Brianna &amp; Phil to Dortmund</span></div>
+      <h3>Morning train to Dortmund</h3>
+      <dl class="facts">
+        <dt>Train</dt><dd>Eurostar (formerly Thalys) direct from Paris Gare du Nord<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Gare+du+Nord+Paris" target="_blank" rel="noopener">Map ↗</a> to Dortmund Hbf in about 4 h 45 min. Only a few direct trains run each day. Trains with a change, often an ICE from Gare de l'Est, take about 6 to 6.5 hours.</dd>
+        <dt>Night</dt><dd>Tuesday and Wednesday nights in Dortmund, near the Hbf.<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Dortmund+Hauptbahnhof" target="_blank" rel="noopener">Map ↗</a> The hotel is TBD.</dd>
+      </dl>
+      <p>Alexandra is at work at CEA and I work from home. We pack for Geneva in the evening.</p>
+    </div>
+  </article>
+
+  <article class="day">
+    <div class="date"><small>Wed</small><b>9</b><small>Dec</small></div>
+    <div class="day-body">
+      <div class="who"><span class="tag guest">Brianna &amp; Phil in Dortmund</span><span class="tag us">Dylan &amp; Alexandra to Geneva</span></div>
+      <h3>Borussia Dortmund vs Inter, Champions League</h3>
+      <dl class="facts">
+        <dt>Match</dt><dd>Signal Iduna Park, Dortmund.<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Signal+Iduna+Park+Dortmund" target="_blank" rel="noopener">Map ↗</a> Kick-off 21:00 (Paris and German time).</dd>
+        <dt>Getting there</dt><dd>U-Bahn or S-Bahn from the Hbf to the stadium. Check whether the match ticket includes local transport.</dd>
+        <dt>Us</dt><dd><span class="mono">TGV Lyria 9763</span> · Paris Gare de Lyon<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Gare+de+Lyon+Paris" target="_blank" rel="noopener">Map ↗</a> 08:18 → Genève Cornavin<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Gen%C3%A8ve+Cornavin" target="_blank" rel="noopener">Map ↗</a></dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="day">
+    <div class="date"><small>Thu</small><b>10</b><small>Dec</small></div>
+    <div class="day-body">
+      <div class="who"><span class="tag guest">Brianna &amp; Phil to Amsterdam</span><span class="tag us">Dylan &amp; Alexandra in Geneva</span></div>
+      <h3>Morning train to Amsterdam</h3>
+      <dl class="facts">
+        <dt>Train</dt><dd>Dortmund to Amsterdam Centraal<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Amsterdam+Centraal" target="_blank" rel="noopener">Map ↗</a> takes about 2 h 45 min to 3 h by ICE. Most trains need one change, in Duisburg or Oberhausen. Check bahn.de or NS International for the exact train.</dd>
+        <dt>Nights</dt><dd>Thursday and Friday nights in Amsterdam. The hotel is TBD.</dd>
+        <dt>Evening</dt><dd>The Amsterdam Light Festival runs from 26 Nov 2026 to 17 Jan 2027. Light artworks line the canals every evening from 16:30 to 23:00. Heated canal boats leave from near Centraal Station every 30 minutes, from about €24 per person.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="day">
+    <div class="date"><small>Fri</small><b>11</b><small>Dec</small></div>
+    <div class="day-body">
+      <div class="who"><span class="tag guest">Brianna &amp; Phil in Amsterdam</span><span class="tag us">Dylan &amp; Alexandra back late</span></div>
+      <h3>A full day in Amsterdam, and we come home</h3>
+      <dl class="facts">
+        <dt>Us</dt><dd><span class="mono">TGV Lyria 9784</span> · Genève 20:26 → Paris Gare de Lyon, late evening</dd>
+      </dl>
+      <p>Brianna and Phil spend the whole day in Amsterdam. Alexandra and I get home to Palaiseau late on Friday night and pack the car for the Loire.</p>
+    </div>
+  </article>
+</section>
+
+<!-- PART 3 -->
+<section class="week" aria-labelledby="w3">
+  <div class="week-head"><h2 id="w3">Loire Valley, Chartres and goodbye</h2><span class="eyebrow">Sat 12 – Tue 15 Dec</span></div>
+
+  <article class="day">
+    <div class="date"><small>Sat</small><b>12</b><small>Dec</small></div>
+    <div class="day-body">
+      <div class="who"><span class="tag trip">All four · our car</span></div>
+      <h3>Back from Amsterdam, then straight to Chambord</h3>
+      <ul>
+        <li>Brianna and Phil take a morning Eurostar from Amsterdam Centraal to Paris Gare du Nord, which takes about 3 h 20 min. They need a train that arrives by about 11:00.</li>
+        <li>Alexandra and I drive to Gare du Nord with the car already packed and pick them up there. This saves them the trip out to Palaiseau and back. The drive from Gare du Nord to Chambord<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Ch%C3%A2teau+de+Chambord" target="_blank" rel="noopener">Map ↗</a> takes about 2 h 20 min.</li>
+        <li>Arrive at Chambord by about 14:15, because the château closes around 17:00 in winter. The château is decorated for Christmas from 28 Nov to 3 Jan.</li>
+        <li>Drive 45 min to Amboise.<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Amboise" target="_blank" rel="noopener">Map ↗</a> We have dinner there and see the château lit up above the river.</li>
+      </ul>
+      <dl class="facts">
+        <dt>Hotel</dt><dd>2 rooms for the night of 12 Dec, not booked yet. Our first choice is <b>Le Clos d'Amboise</b>,<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=H%C3%B4tel+Le+Clos+d%27Amboise" target="_blank" rel="noopener">Map ↗</a> which is central, has private parking and a good restaurant. The alternative is La Maison Rabelais,<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=La+Maison+Rabelais+Amboise" target="_blank" rel="noopener">Map ↗</a> which also has parking. The splurge is Château de Nazelles,<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Ch%C3%A2teau+de+Nazelles" target="_blank" rel="noopener">Map ↗</a> a château from 1518 that is 10 min from Amboise.</dd>
+        <dt>Budget</dt><dd>Ferdinand Hôtel in Tours, or Castel Fleuri in Tours, which has free secure parking. Tours has a low-emission zone, so check our Crit'Air sticker first.</dd>
+      </dl>
+    </div>
+  </article>
+
+  <article class="day">
+    <div class="date"><small>Sun</small><b>13</b><small>Dec</small></div>
+    <div class="day-body">
+      <div class="who"><span class="tag trip">All four</span></div>
+      <h3>Chenonceau and Amboise, then home</h3>
+      <ul>
+        <li>Be at Chenonceau<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Ch%C3%A2teau+de+Chenonceau" target="_blank" rel="noopener">Map ↗</a> when it opens. It is 20 min from Amboise. It is the château built across the river, and its Christmas theme this year is Christmas traditions around the world.</li>
+        <li>Visit Château d'Amboise<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Ch%C3%A2teau+Royal+d%27Amboise" target="_blank" rel="noopener">Map ↗</a> (its theme is the animals of the royal court) or Clos Lucé,<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Clos+Luc%C3%A9+Amboise" target="_blank" rel="noopener">Map ↗</a> Leonardo da Vinci's house. Have lunch in Amboise.</li>
+        <li>Drive home, which takes about 2.5 hours. We should be back in the early evening.</li>
+      </ul>
+      <p>Ask at the first château about the multi-château pass. Last season it cost €43 for 3 châteaux and €54 for 4.</p>
+    </div>
+  </article>
+
+  <article class="day">
+    <div class="date"><small>Mon</small><b>14</b><small>Dec</small></div>
+    <div class="day-body">
+      <div class="who"><span class="tag trip">Dylan, Brianna &amp; Phil by car</span><span class="tag tbd">Alexandra joins for dinner?</span></div>
+      <h3>Chartres: the cathedral by day, the lights by night</h3>
+      <ul>
+        <li>The drive from Palaiseau to Chartres takes about 1 hour (around 85 km on the A10 and A11).</li>
+        <li>In the afternoon we visit the cathedral,<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Cath%C3%A9drale+Notre-Dame+de+Chartres" target="_blank" rel="noopener">Map ↗</a> with its 12th- and 13th-century stained glass, and walk through the old town and down to the Eure river.</li>
+        <li>At nightfall, around 17:15, the Chartres en Lumières light show starts on the cathedral and about two dozen other sites. It runs every evening until 3 Jan 2027, and from late November a dozen sites have Christmas colours.</li>
+        <li>Dinner in Chartres. Alexandra might come from CEA by bus and join us for dinner. She would then drive back with us.</li>
+      </ul>
+      <p>This is their last evening, and the flight leaves at midday on Tuesday, so we should be home at a reasonable hour.</p>
+    </div>
+  </article>
+
+  <article class="day">
+    <div class="date"><small>Tue</small><b>15</b><small>Dec</small></div>
+    <div class="day-body">
+      <div class="who"><span class="tag guest">Brianna &amp; Phil fly home</span></div>
+      <h3>RER B to CDG</h3>
+      <dl class="facts">
+        <dt>Flight</dt><dd><span class="mono">Delta DL97</span> · leaves CDG Terminal 2E at 12:10 and lands in Cincinnati at about 15:15 local time</dd>
+        <dt>Train</dt><dd>The RER B runs from Palaiseau straight to Aéroport Charles de Gaulle 2 (TGV),<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=A%C3%A9roport+Charles+de+Gaulle+2+TGV" target="_blank" rel="noopener">Map ↗</a> with no change, in about 1 h 15 min. From that station it is a short walk to Terminal 2E.</dd>
+        <dt>Leave</dt><dd>Take a train from Palaiseau by about 08:15. That gets them to the terminal about 2.5 hours before an international flight, with a margin for delays. The RER B is busy at that hour, so they should keep their bags close.</dd>
+        <dt>Ticket</dt><dd>The airport fare is about €14 per person. A normal metro ticket is not valid to CDG.</dd>
+      </dl>
+    </div>
+  </article>
+</section>
+
+</div>
+<div class="panel" data-tab="budget" role="tabpanel" hidden>
+<section class="section" aria-labelledby="budget-h">
+  <h2 id="budget-h">Budget for Brianna &amp; Phil</h2>
+  <p class="hint">This is our estimate of what the visit costs the two of them together, in euros, apart from the flights. Nothing here is a quote. The ranges come from the listings on this page and from typical December prices. They pay nothing for the nights in Palaiseau. Untick anything that is already paid or that they will skip, and the totals update.</p>
+  <div class="bud-tiles">
+    <div class="bud-tile"><span class="eyebrow">Total for two</span><b id="bt-total"></b><small id="bt-mid"></small></div>
+    <div class="bud-tile"><span class="eyebrow">Per person</span><b id="bt-pp"></b><small id="bt-ppmid"></small></div>
+    <div class="bud-tile"><span class="eyebrow">Biggest item</span><b id="bt-big"></b><small id="bt-bigv"></small></div>
+  </div>
+  <div class="bud-chart" role="img" aria-label="Cost range by category"><div class="bg-row" data-g="trains"><span class="bg-lab">Trains</span><div class="bg-track"><div class="bg-lo"></div><div class="bg-hi"></div></div><span class="bg-val"></span></div><div class="bg-row" data-g="hotels"><span class="bg-lab">Hotels</span><div class="bg-track"><div class="bg-lo"></div><div class="bg-hi"></div></div><span class="bg-val"></span></div><div class="bg-row" data-g="tickets"><span class="bg-lab">Tickets</span><div class="bg-track"><div class="bg-lo"></div><div class="bg-hi"></div></div><span class="bg-val"></span></div><div class="bg-row" data-g="activities"><span class="bg-lab">Activities</span><div class="bg-track"><div class="bg-lo"></div><div class="bg-hi"></div></div><span class="bg-val"></span></div><div class="bg-row" data-g="getting-around"><span class="bg-lab">Getting around</span><div class="bg-track"><div class="bg-lo"></div><div class="bg-hi"></div></div><span class="bg-val"></span></div><div class="bg-row" data-g="food"><span class="bg-lab">Food</span><div class="bg-track"><div class="bg-lo"></div><div class="bg-hi"></div></div><span class="bg-val"></span></div></div>
+  <div class="bud-legend"><span><i class="bg-lo"></i>Low estimate</span><span><i class="bg-hi"></i>Up to the high estimate</span></div>
+  <div class="bud-tools"><span id="bt-count"></span><button type="button" id="bt-all">Include everything</button></div>
+  <div class="bud-wrap"><table class="bud">
+    <thead><tr><th scope="col" class="ck"><span class="sr">Include</span></th><th scope="col">Item</th><th scope="col" class="num">For two</th></tr></thead>
+    <tbody><tr class="grp"><th scope="rowgroup" colspan="2">Trains</th><td class="num" id="gt-trains"></td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-0" checked data-lo="120" data-hi="260" data-g="trains"></td><td><label for="bx-0"><span class="it">Eurostar Paris → Dortmund (Tue 8)</span><span class="nt">€60–130 per person, booked a week or two ahead</span></label></td><td class="num">€120 – €260</td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-1" checked data-lo="50" data-hi="120" data-g="trains"></td><td><label for="bx-1"><span class="it">ICE Dortmund → Amsterdam (Thu 10)</span><span class="nt">€25–60 per person, usually one change</span></label></td><td class="num">€50 – €120</td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-2" checked data-lo="120" data-hi="300" data-g="trains"></td><td><label for="bx-2"><span class="it">Eurostar Amsterdam → Paris (Sat 12)</span><span class="nt">€60–150 per person, the early trains sell out first</span></label></td><td class="num">€120 – €300</td></tr><tr class="grp"><th scope="rowgroup" colspan="2">Hotels</th><td class="num" id="gt-hotels"></td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-3" checked data-lo="200" data-hi="340" data-g="hotels"></td><td><label for="bx-3"><span class="it">Dortmund, 2 nights (Tue 8, Wed 9)</span><span class="nt">€100–170 per night for a double. Match nights cost more.</span></label></td><td class="num">€200 – €340</td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-4" checked data-lo="300" data-hi="520" data-g="hotels"></td><td><label for="bx-4"><span class="it">Amsterdam, 2 nights (Thu 10, Fri 11)</span><span class="nt">€150–260 per night for a double in December</span></label></td><td class="num">€300 – €520</td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-5" checked data-lo="110" data-hi="190" data-g="hotels"></td><td><label for="bx-5"><span class="it">Amboise, 1 night (Sat 12)</span><span class="nt">Their room at Le Clos d&#x27;Amboise or similar</span></label></td><td class="num">€110 – €190</td></tr><tr class="grp"><th scope="rowgroup" colspan="2">Tickets</th><td class="num" id="gt-tickets"></td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-6" checked data-lo="126" data-hi="236" data-g="tickets"></td><td><label for="bx-6"><span class="it">Noah Kahan, Accor Arena (Mon 7)</span><span class="nt">€63–118 each at face value. Untick if already bought.</span></label></td><td class="num">€126 – €236</td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-7" checked data-lo="160" data-hi="500" data-g="tickets"></td><td><label for="bx-7"><span class="it">BVB vs Inter (Wed 9)</span><span class="nt">Very uncertain. Official tickets are cheap but scarce. Resale is much higher.</span></label></td><td class="num">€160 – €500</td></tr><tr class="grp"><th scope="rowgroup" colspan="2">Activities</th><td class="num" id="gt-activities"></td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-8" checked data-lo="100" data-hi="120" data-g="activities"></td><td><label for="bx-8"><span class="it">Loire châteaux: Chambord, Chenonceau, Amboise</span><span class="nt">Multi-château pass, about €54 per person last season</span></label></td><td class="num">€100 – €120</td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-9" checked data-lo="0" data-hi="50" data-g="activities"></td><td><label for="bx-9"><span class="it">Seine boat (Sun 6, maybe)</span><span class="nt">About €20–25 per person for the one-hour cruise</span></label></td><td class="num">€0 – €50</td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-10" checked data-lo="48" data-hi="60" data-g="activities"></td><td><label for="bx-10"><span class="it">Amsterdam Light Festival canal cruise</span><span class="nt">From about €24 per person</span></label></td><td class="num">€48 – €60</td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-11" checked data-lo="100" data-hi="250" data-g="activities"></td><td><label for="bx-11"><span class="it">Museums and other sightseeing</span><span class="nt">Paris and Amsterdam, depending on what they choose</span></label></td><td class="num">€100 – €250</td></tr><tr class="grp"><th scope="rowgroup" colspan="2">Getting around</th><td class="num" id="gt-getting-around"></td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-12" checked data-lo="60" data-hi="90" data-g="getting-around"></td><td><label for="bx-12"><span class="it">Their share of our car: Loire and Chartres</span><span class="nt">Half of about €120–180 in fuel and motorway tolls</span></label></td><td class="num">€60 – €90</td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-13" checked data-lo="60" data-hi="110" data-g="getting-around"></td><td><label for="bx-13"><span class="it">Metro, RER B, trams in Dortmund and Amsterdam</span><span class="nt">About €5 per RER B trip between Palaiseau and Paris</span></label></td><td class="num">€60 – €110</td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-15" checked data-lo="26" data-hi="30" data-g="getting-around"></td><td><label for="bx-15"><span class="it">RER B Palaiseau → CDG (Tue 15)</span><span class="nt">The airport fare, about €13–15 per person</span></label></td><td class="num">€26 – €30</td></tr><tr class="grp"><th scope="rowgroup" colspan="2">Food</th><td class="num" id="gt-food"></td></tr><tr class="item"><td class="ck"><input type="checkbox" id="bx-14" checked data-lo="900" data-hi="1400" data-g="food"></td><td><label for="bx-14"><span class="it">Meals and drinks, 10 days</span><span class="nt">About €90–140 a day for two. Less on days at home with us.</span></label></td><td class="num">€900 – €1 400</td></tr></tbody>
+    <tfoot><tr><th scope="row" colspan="2">Total of the ticked items, without flights</th><td class="num" id="bt-foot"></td></tr></tfoot>
+  </table></div>
+  <p class="hint">Not included: the Delta flights, shopping and souvenirs. The two widest ranges are the match tickets, which depend on where they buy them, and food, which depends on how often they eat out. The ticks are saved in your own browser only.</p>
+</section>
+
+</div>
+<div class="panel" data-tab="todo" role="tabpanel" hidden>
+<section class="section" aria-labelledby="todo-h">
+  <h2 id="todo-h">Still to do</h2>
+  <ul class="todo">
+    <li><span class="box"></span><span>Check Brianna and Phil's flight times against their booking. The times here come from Delta's published schedule.</span></li>
+    <li><span class="box"></span><span>Decide on Sunday 6 Dec whether they are up for the Seine boat, then book the one-hour cruise.</span></li>
+    <li><span class="box"></span><span>Brianna and Phil: book the Tue 8 Dec morning train to Dortmund and two nights there, the Thu 10 Dec train to Amsterdam and two nights there.</span></li>
+    <li><span class="box"></span><span>Brianna and Phil: book a Sat 12 Dec morning Eurostar from Amsterdam that reaches Paris Gare du Nord by about 11:00. Send us the arrival time so we can be there with the car.</span></li>
+    <li><span class="box"></span><span>Book 2 rooms in Amboise for Sat 12 Dec.</span></li>
+    <li><span class="box"></span><span>Check this year's Christmas evening openings at the Loire châteaux.</span></li>
+    <li><span class="box"></span><span>Chartres on 14 Dec: Alexandra's bus from CEA and a dinner reservation for four.</span></li>
+      </ul>
+</section>
+
+<section class="sources" aria-label="Sources">
+  <span class="eyebrow">Sources</span>
+  <a href="https://www.accorarena.com/en/events-and-tickets/noah-kahan--8cc29">Accor Arena: Noah Kahan, 7 Dec 2026</a>
+  <a href="https://www.billboard.com/music/concerts/noah-kahan-great-divide-tour-uk-europe-australasia-1236219737/">Billboard: The Great Divide Tour, Europe dates</a>
+  <a href="https://www.uefa.com/uefachampionsleague/clubs/52758--borussia-dortmund/matches/">UEFA: Borussia Dortmund matches (vs Inter, 9 Dec 2026)</a>
+  <a href="https://www.eurostar.com/fr-fr/train/dortmund-paris">Eurostar: Paris – Dortmund</a>
+  <a href="https://www.thetrainline.com/train-times/paris-to-dortmund">Trainline: Paris to Dortmund times</a>
+  <a href="https://nsinternational.com/en/germany/train-dortmund">NS International: Amsterdam – Dortmund</a>
+  <a href="https://www.eurostar.com/uk-en/train/amsterdam-to-paris">Eurostar: Amsterdam to Paris</a>
+  <a href="https://amsterdamlightfestival.com/en/faq-general">Amsterdam Light Festival: dates and hours</a>
+  <a href="https://www.stromma.com/en-nl/amsterdam/amsterdam-light-festival/amsterdam-light-festival-cruise">Stromma: Light Festival cruise</a>
+  <a href="https://www.attractiontickets.com/en-nl/paris-illuminations-dinner-cruise/paris-illuminations-dinner-cruise">Bateaux Parisiens dinner cruise listing</a>
+  <a href="https://parisjetaime.com/eng/billets/paris-en-scene-dinner-cruise%20-m9001279">Paris je t'aime: Paris en Scène dinner cruise</a>
+  <a href="https://www.findingtheuniverse.com/seine-river-dinner-cruises-paris/">Seine river dinner cruises overview</a>
+  <a href="https://www.chartresenlumieres.com/en/chartres-en-lumieres-2026">Chartres en Lumières 2026</a>
+  <a href="https://www.festivalenfrance.com/festival/chartres-en-lumieres">Festival en France: Chartres en Lumières</a>
+  <span>Map data: Natural Earth (public domain). Driving routes: OSRM, from OpenStreetMap data. Photos: Wikimedia Commons, linked from each place card.</span>
+</section>
+
+</div>
+</div>
+
+<script>
+/* ---------- Hourly view ---------- */
+(function(){
+  var START=7, END=25, SPAN=END-START;
+  var WHO=[["bp","Brianna & Phil","var(--p-guest)"],["d","Dylan","var(--p-us)"],["a","Alexandra","var(--p-both)"]];
+  var HOME="Home, Palaiseau", WFH="Working from home", CEA="Work, CEA";
+  function all(x){return {bp:x,d:x,a:x};}
+  var days=[
+    {wd:"Sun",n:6,we:1,ev:[
+      [7.5,8.67,"Drive to CDG","split",{bp:"In the air, DL98 lands 08:40",d:"Driving to CDG Terminal 2E",a:HOME}],
+      [8.67,10.5,"Land and drive home","all",{bp:"CDG T2E → Palaiseau by car",d:"Driving them home",a:HOME}],
+      [10.5,13,"Settle in and nap","all",all(HOME)],
+      [13,16,"Lunch and an easy walk","all",all("Palaiseau, nearby")],
+      [16.5,17.75,"Into Paris (maybe)","tbd",all("RER B or car into Paris")],
+      [17.75,19,"Seine boat (maybe)","tbd",all("Covered boat on the Seine")],
+      [19.25,21,"Dinner, Paris or home","tbd",all("Paris, or home if too tired")]]},
+    {wd:"Mon",n:7,ev:[
+      [9.5,17.5,"Paris on their own","guest",{bp:"Sightseeing in Paris",d:WFH,a:CEA}],
+      [18,20,"Dinner near Bercy","guest",{bp:"Bercy, Paris 12e",d:HOME,a:HOME}],
+      [20,23.5,"Noah Kahan","guest",{bp:"Accor Arena, Bercy (time TBC)",d:HOME,a:HOME}],
+      [23.5,24.75,"RER B home","guest",{bp:"Metro 14 → Châtelet → RER B",d:HOME,a:HOME}]]},
+    {wd:"Tue",n:8,ev:[
+      [8,13,"Eurostar to Dortmund","guest",{bp:"Gare du Nord → Dortmund Hbf (~4 h 45)",d:WFH,a:CEA}],
+      [13,18,"Check in, see Dortmund","guest",{bp:"Dortmund, near the Hbf",d:WFH,a:CEA}],
+      [19,22,"Evening in Dortmund","guest",{bp:"Dortmund",d:"Home, packing for Geneva",a:"Home, packing for Geneva"}]]},
+    {wd:"Wed",n:9,ev:[
+      [8.3,11.5,"Dylan & Alexandra to Geneva","split",{bp:"Dortmund",d:"TGV Lyria 9763, 08:18 → Geneva",a:"TGV Lyria 9763, 08:18 → Geneva"}],
+      [11.5,18.5,"Day in Dortmund","guest",{bp:"Dortmund",d:"Geneva",a:"Geneva"}],
+      [18.5,20,"To the stadium","guest",{bp:"U-Bahn / S-Bahn to Signal Iduna Park",d:"Geneva",a:"Geneva"}],
+      [20,23,"BVB – Inter","guest",{bp:"Signal Iduna Park, kick-off 21:00",d:"Geneva",a:"Geneva"}]]},
+    {wd:"Thu",n:10,ev:[
+      [8.5,11.5,"Train to Amsterdam","guest",{bp:"Dortmund → Amsterdam, ~3 h (time TBD)",d:"Geneva",a:"Geneva"}],
+      [12,16.5,"Amsterdam","guest",{bp:"Amsterdam",d:"Geneva",a:"Geneva"}],
+      [16.5,22,"Amsterdam Light Festival","guest",{bp:"Amsterdam canals, lights 16:30–23:00",d:"Geneva",a:"Geneva"}]]},
+    {wd:"Fri",n:11,ev:[
+      [9,20.43,"Amsterdam","guest",{bp:"Amsterdam",d:"Geneva",a:"Geneva"}],
+      [20.43,23.67,"Dylan & Alexandra's train back","split",{bp:"Amsterdam",d:"TGV Lyria 9784, 20:26 Geneva → Paris",a:"TGV Lyria 9784, 20:26 Geneva → Paris"}]]},
+    {wd:"Sat",n:12,we:1,ev:[
+      [7.75,11,"Eurostar back from Amsterdam","guest",{bp:"Amsterdam Centraal → Paris Nord (~3 h 20, time TBD)",d:"Home, packing the car",a:"Home, packing the car"}],
+      [11,11.75,"Pick-up at Gare du Nord","all",{bp:"Gare du Nord",d:"Driving to Gare du Nord (~45 min)",a:"In the car"}],
+      [11.75,14.25,"Drive to Chambord","trip",all("In our car, ~2 h 20 from Gare du Nord")],
+      [14.25,17,"Château de Chambord","trip",all("Chambord")],
+      [17,17.75,"Drive to Amboise","trip",all("In our car, 45 min")],
+      [18,19.25,"Check in","trip",all("Hotel in Amboise")],
+      [19.5,22,"Dinner in Amboise","trip",all("Amboise, château lit up")]]},
+    {wd:"Sun",n:13,we:1,ev:[
+      [8.5,9.5,"Breakfast, drive","trip",all("Amboise → Chenonceau, 20 min")],
+      [9.5,12,"Château de Chenonceau","trip",all("Chenonceau")],
+      [12.25,14,"Lunch in Amboise","trip",all("Amboise")],
+      [14,15.5,"Amboise or Clos Lucé","trip",all("Château d'Amboise or Clos Lucé")],
+      [15.5,18,"Drive home","trip",all("In our car, ~2.5 h")]]},
+    {wd:"Mon",n:14,ev:[
+      [9,12,"Morning at home","guest",{bp:HOME,d:WFH,a:CEA}],
+      [12,13,"Drive to Chartres","trip",{bp:"In the car, ~1 h",d:"Driving",a:CEA}],
+      [13,17,"Cathedral and old town","trip",{bp:"Chartres",d:"Chartres",a:CEA}],
+      [17.25,19,"Chartres en Lumières","trip",{bp:"Chartres, light show",d:"Chartres, light show",a:"Bus from CEA? (TBD)"}],
+      [19,21.5,"Dinner in Chartres","trip",{bp:"Chartres",d:"Chartres",a:"Chartres, if she joins"}],
+      [21.5,22.5,"Drive home","trip",all("In the car, ~1 h")]]},
+    {wd:"Tue",n:15,ev:[
+      [8.25,9.67,"RER B to CDG","guest",{bp:"RER B Palaiseau → Aéroport CDG 2 (~1 h 15, no change)",d:WFH,a:CEA}],
+      [9.75,12.17,"Check-in and security","guest",{bp:"CDG Terminal 2E",d:WFH,a:CEA}],
+      [12.17,13.5,"DL97 departs 12:10","guest",{bp:"On the way to Cincinnati",d:WFH,a:CEA}]]}
+  ];
+  function fmt(h){var H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0;}return String(H%24).padStart(2,"0")+":"+String(M).padStart(2,"0");}
+  var root=document.getElementById("hourly"), tip=document.getElementById("tip");
+  var axis=document.createElement("div");axis.className="hr-row";
+  var ax=document.createElement("div");ax.className="hr-axis";
+  for(var h=START;h<=END;h+=2){var s=document.createElement("span");s.style.left=((h-START)/SPAN*100)+"%";s.textContent=String(h%24).padStart(2,"0");ax.appendChild(s);}
+  axis.appendChild(document.createElement("div"));axis.appendChild(ax);root.appendChild(axis);
+  days.forEach(function(day){
+    var row=document.createElement("div");row.className="hr-row";
+    var lab=document.createElement("div");lab.className="hr-day"+(day.we?" we":"");lab.innerHTML=day.wd+"<b>"+day.n+" Dec</b>";
+    var tr=document.createElement("div");tr.className="hr-track";
+    day.ev.forEach(function(e){
+      var b=document.createElement("button");b.type="button";b.className="blk k-"+e[3];
+      b.style.left=((e[0]-START)/SPAN*100)+"%";b.style.width="calc("+((e[1]-e[0])/SPAN*100)+"% - 2px)";
+      b.innerHTML="<small>"+fmt(e[0])+"</small>";b.appendChild(document.createTextNode(e[2]));
+      b.setAttribute("aria-label",day.wd+" "+day.n+" Dec, "+fmt(e[0])+" to "+fmt(e[1])+": "+e[2]+". "+WHO.map(function(w){return w[1]+": "+e[4][w[0]];}).join(". "));
+      b._d={day:day,e:e};tr.appendChild(b);
+    });
+    row.appendChild(lab);row.appendChild(tr);root.appendChild(row);
+  });
+  function show(btn,x,y){
+    var d=btn._d,e=d.e;tip.innerHTML="";
+    var t=document.createElement("div");t.className="t-time";t.textContent=d.day.wd+" "+d.day.n+" Dec · "+fmt(e[0])+" – "+fmt(e[1]);
+    var ti=document.createElement("div");ti.className="t-title";ti.textContent=e[2];
+    var ul=document.createElement("ul");
+    WHO.forEach(function(w){var li=document.createElement("li");li.innerHTML='<i style="background:'+w[2]+'"></i><b></b><span></span>';li.children[1].textContent=w[1];li.children[2].textContent=e[4][w[0]];ul.appendChild(li);});
+    tip.appendChild(t);tip.appendChild(ti);tip.appendChild(ul);tip.hidden=false;
+    var r=tip.getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight;
+    var left=Math.min(Math.max(8,x+14),vw-r.width-8),top=y+16;if(top+r.height>vh-8)top=Math.max(8,y-r.height-12);
+    tip.style.left=left+"px";tip.style.top=top+"px";
+  }
+  function hide(){tip.hidden=true;}
+  root.addEventListener("mousemove",function(ev){var b=ev.target.closest(".blk");if(b)show(b,ev.clientX,ev.clientY);else hide();});
+  root.addEventListener("mouseleave",hide);
+  root.addEventListener("focusin",function(ev){var b=ev.target.closest(".blk");if(!b)return;var r=b.getBoundingClientRect();show(b,r.left,r.bottom);});
+  root.addEventListener("focusout",hide);
+  root.addEventListener("click",function(ev){var b=ev.target.closest(".blk");if(!b)return;var r=b.getBoundingClientRect();show(b,r.left,r.bottom);});
+  document.addEventListener("click",function(ev){if(!ev.target.closest(".blk"))hide();});
+  document.querySelector(".hr-wrap").addEventListener("scroll",hide);
+  window.addEventListener("scroll",hide,{passive:true});
+})();
+
+/* ---------- Map place cards ---------- */
+(function(){
+  var G="https://www.google.com/maps/search/?api=1&query=";
+  var W="https://en.wikipedia.org/wiki/";
+  var P={
+    palaiseau:{n:"Palaiseau",img:"img/palaiseau.jpg",w:W+"Palaiseau",q:"Palaiseau, France",when:["Home base for the whole visit, 6–15 Dec","Brianna & Phil are away Tue 8 – Sat 12 (Dortmund, Amsterdam)"]},
+    paris:{n:"Paris",img:"img/eiffel.jpg",w:"https://fr.wikipedia.org/wiki/Tour_Eiffel",q:"Paris",when:["Sun 6 Dec evening: Seine boat (maybe)","Mon 7 Dec: Brianna & Phil's Paris day and the concert","See the Central Paris map for the details"]},
+    cdg:{n:"Paris-CDG, Terminal 2E",img:"",q:"CDG Terminal 2E",when:["Sun 6 Dec 08:40: DL98 lands, we pick them up by car","Tue 15 Dec 12:10: DL97 leaves. They take the RER B from Palaiseau."]},
+    chartres:{n:"Chartres Cathedral",img:"img/chartres.jpg",w:W+"Chartres_Cathedral",q:"Cathédrale Notre-Dame de Chartres",when:["Mon 14 Dec afternoon: the cathedral and the old town","From about 17:15: Chartres en Lumières, then dinner"]},
+    chambord:{n:"Château de Chambord",img:"img/chambord.jpg",w:W+"Château_de_Chambord",q:"Château de Chambord",when:["Sat 12 Dec, about 14:00 – 17:00","Decorated for Christmas"]},
+    amboise:{n:"Amboise",img:"img/amboise.jpg",w:W+"Château_d'Amboise",q:"Château Royal d'Amboise",when:["Sat 12 Dec: the night here, dinner in town","Sun 13 Dec: lunch, then Château d'Amboise or Clos Lucé"]},
+    chenonceau:{n:"Château de Chenonceau",img:"img/chenonceau.jpg",w:W+"Château_de_Chenonceau",q:"Château de Chenonceau",when:["Sun 13 Dec, from opening to about 12:00","Christmas theme: traditions around the world"]},
+    dortmund:{n:"Dortmund · Signal Iduna Park",img:"img/stadium.jpg",w:W+"Westfalenstadion",q:"Signal Iduna Park Dortmund",when:["Tue 8 Dec: Brianna & Phil arrive by Eurostar","Wed 9 Dec 21:00: Borussia Dortmund vs Inter"]},
+    amsterdam:{n:"Amsterdam",img:"img/amsterdam.png",w:W+"Amsterdam",q:"Amsterdam Centraal",when:["Thu 10 – Sat 12 Dec: Brianna & Phil, two nights","Amsterdam Light Festival on the canals, 16:30–23:00","Sat 12 Dec morning: Eurostar back to Paris"]},
+    geneva:{n:"Geneva",img:"img/geneva.jpg",w:W+"Jet_d'Eau",q:"Genève Cornavin",when:["Wed 9 – Fri 11 Dec: Dylan & Alexandra","Train back Fri 20:26"]},
+    eiffel:{n:"Bateaux Parisiens, Eiffel Tower",img:"img/eiffel.jpg",w:"https://fr.wikipedia.org/wiki/Tour_Eiffel",q:"Bateaux Parisiens Port de la Bourdonnais Paris",when:["Sun 6 Dec evening, maybe: covered Seine boat","The Eiffel Tower sparkles on the hour"]},
+    alma:{n:"Bateaux-Mouches, Pont de l'Alma",img:"img/bateaux.jpg",w:W+"Bateaux_Mouches",q:"Bateaux-Mouches Pont de l'Alma Paris",when:["Sun 6 Dec evening, maybe: the other covered-boat option","About 1 h 10 min, fully glazed and heated"]},
+    accor:{n:"Accor Arena",img:"img/accor.jpg",w:W+"Accor_Arena",q:"Accor Arena Paris",when:["Mon 7 Dec: Noah Kahan","Metro 14 or 6 to Bercy"]},
+    gdl:{n:"Gare de Lyon",img:"img/gdl.jpg",w:W+"Gare_de_Lyon",q:"Gare de Lyon Paris",when:["Wed 9 Dec 08:18: TGV Lyria to Geneva","Fri 11 Dec: back late in the evening"]},
+    gdn:{n:"Gare du Nord",img:"img/gdn.jpg",w:W+"Gare_du_Nord",q:"Gare du Nord Paris",when:["Tue 8 Dec morning: Eurostar to Dortmund","Sat 12 Dec, about 11:00: back from Amsterdam, we pick them up by car"]},
+    chatelet:{n:"Châtelet – Les Halles",img:"",q:"Châtelet Les Halles",when:["Change here between Metro 14 and the RER B","Mon 7 Dec: on the way home from the concert"]}
+  };
+  var card=document.getElementById("card"), pinned=null;
+  function build(k,closable){
+    var p=P[k]; if(!p) return;
+    card.innerHTML="";
+    if(p.img){var im=document.createElement("img");im.src=p.img;im.alt=p.n;card.appendChild(im);}
+    var b=document.createElement("div");b.className="c-body";
+    var nm=document.createElement("div");nm.className="c-name";nm.textContent=p.n;b.appendChild(nm);
+    var ul=document.createElement("ul");p.when.forEach(function(t){var li=document.createElement("li");li.textContent=t;ul.appendChild(li);});b.appendChild(ul);
+    var lk=document.createElement("div");lk.className="c-links";
+    var a=document.createElement("a");a.href=G+encodeURIComponent(p.q);a.target="_blank";a.rel="noopener";a.textContent="Open in Google Maps ↗";lk.appendChild(a);
+    if(p.w){var c=document.createElement("a");c.href=p.w;c.target="_blank";c.rel="noopener";c.textContent="Photo: Wikimedia";lk.appendChild(c);}
+    b.appendChild(lk);card.appendChild(b);
+    if(closable){var x=document.createElement("button");x.type="button";x.className="c-close";x.setAttribute("aria-label","Close");x.textContent="×";x.addEventListener("click",function(ev){ev.stopPropagation();unpin();});card.appendChild(x);}
+  }
+  function place(el){
+    var r=el.querySelector(".dot").getBoundingClientRect(), cw=260, vw=window.innerWidth, vh=window.innerHeight;
+    card.hidden=false;
+    var ch=card.getBoundingClientRect().height;
+    var left=r.right+12; if(left+cw>vw-8) left=r.left-cw-12; if(left<8) left=Math.max(8,(vw-cw)/2);
+    var top=r.top-ch/2; top=Math.min(Math.max(8,top),vh-ch-8);
+    card.style.left=left+"px"; card.style.top=top+"px";
+  }
+  function show(el,closable){build(el.dataset.k,closable);card.classList.toggle("pinned",!!closable);card.hidden=false;place(el);var im=card.querySelector("img");if(im&&!im.complete)im.addEventListener("load",function(){place(el);},{once:true});}
+  function unpin(){if(pinned)pinned.classList.remove("on");pinned=null;card.hidden=true;card.classList.remove("pinned");}
+  document.querySelectorAll(".pin").forEach(function(el){
+    el.addEventListener("mouseenter",function(){if(!pinned)show(el,false);});
+    el.addEventListener("mouseleave",function(){if(!pinned)card.hidden=true;});
+    el.addEventListener("click",function(ev){ev.stopPropagation();if(pinned===el){unpin();return;}if(pinned)pinned.classList.remove("on");pinned=el;el.classList.add("on");show(el,true);});
+    el.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();el.click();}if(ev.key==="Escape")unpin();});
+    el.addEventListener("focus",function(){if(!pinned)show(el,false);});
+    el.addEventListener("blur",function(){if(!pinned)card.hidden=true;});
+  });
+  document.addEventListener("click",function(ev){if(pinned&&!ev.target.closest("#card"))unpin();});
+  window.addEventListener("scroll",function(){if(pinned)place(pinned);else card.hidden=true;},{passive:true});
+  window.addEventListener("resize",function(){if(pinned)place(pinned);});
+  /* Preload the photos so the hover card appears with its picture. */
+  Object.keys(P).forEach(function(k){if(P[k].img){var i=new Image();i.src=P[k].img;}});
+})();
+
+/* ---------- Budget ticks ---------- */
+(function(){
+  var KEY="visit-budget-off", G={"trains": "Trains", "hotels": "Hotels", "tickets": "Tickets", "activities": "Activities", "getting-around": "Getting around", "food": "Food"};
+  var boxes=[].slice.call(document.querySelectorAll('.bud input[type=checkbox]'));
+  var full={}; boxes.forEach(function(b){var g=b.dataset.g;full[g]=full[g]||[0,0];full[g][1]+=+b.dataset.hi;});
+  var mx=Math.max.apply(null,Object.keys(full).map(function(g){return full[g][1];}));
+  function eur(x){return "€"+String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f");}
+  function rng(a,b){return eur(a)+" – "+eur(b);}
+  try{var off=JSON.parse(localStorage.getItem(KEY)||"[]");off.forEach(function(i){var b=document.getElementById(i);if(b)b.checked=false;});}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(boxes.filter(function(b){return !b.checked;}).map(function(b){return b.id;})));}catch(e){}}
+  function update(){
+    var gt={},lo=0,hi=0,n=0;
+    Object.keys(G).forEach(function(g){gt[g]=[0,0];});
+    boxes.forEach(function(b){b.closest("tr").classList.toggle("off",!b.checked);if(!b.checked)return;n++;var l=+b.dataset.lo,h=+b.dataset.hi;gt[b.dataset.g][0]+=l;gt[b.dataset.g][1]+=h;lo+=l;hi+=h;});
+    Object.keys(gt).forEach(function(g){
+      document.getElementById("gt-"+g).textContent=rng(gt[g][0],gt[g][1]);
+      var row=document.querySelector('.bg-row[data-g="'+g+'"]');
+      row.querySelector(".bg-lo").style.width=(gt[g][0]/mx*100)+"%";
+      row.querySelector(".bg-hi").style.left=(gt[g][0]/mx*100)+"%";
+      row.querySelector(".bg-hi").style.width=((gt[g][1]-gt[g][0])/mx*100)+"%";
+      row.querySelector(".bg-val").textContent=rng(gt[g][0],gt[g][1]);
+    });
+    var mid=Math.round((lo+hi)/200)*100;
+    document.getElementById("bt-total").textContent=rng(lo,hi);
+    document.getElementById("bt-mid").textContent="Most likely around "+eur(mid);
+    document.getElementById("bt-pp").textContent=rng(lo/2,hi/2);
+    document.getElementById("bt-ppmid").textContent="About "+eur(Math.round(mid/2))+" each";
+    var big=Object.keys(gt).sort(function(a,b){return (gt[b][0]+gt[b][1])-(gt[a][0]+gt[a][1]);})[0];
+    var any=hi>0;
+    document.getElementById("bt-big").textContent=any?G[big]:"Nothing ticked";
+    document.getElementById("bt-bigv").textContent=any?rng(gt[big][0],gt[big][1]):"Tick items to add them up";
+    document.getElementById("bt-foot").textContent=rng(lo,hi);
+    document.getElementById("bt-count").textContent=n+" of "+boxes.length+" items included";
+  }
+  boxes.forEach(function(b){b.addEventListener("change",function(){update();save();});});
+  document.getElementById("bt-all").addEventListener("click",function(){boxes.forEach(function(b){b.checked=true;});update();save();});
+  update();
+})();
+
+/* ---------- Tabs ---------- */
+(function(){
+  var NAMES=["overview","hourly","map","itinerary","budget","todo"];
+  var links=[].slice.call(document.querySelectorAll(".tabs a")), panels=[].slice.call(document.querySelectorAll(".panel"));
+  function go(){
+    var h=(location.hash||"").slice(1); if(NAMES.indexOf(h)<0) h="overview";
+    panels.forEach(function(p){p.hidden=p.dataset.tab!==h;});
+    links.forEach(function(a){a.setAttribute("aria-selected",a.dataset.tab===h?"true":"false");});
+    var tip=document.getElementById("tip"),card=document.getElementById("card"); if(tip)tip.hidden=true; if(card)card.hidden=true;
+  }
+  links.forEach(function(a){a.addEventListener("click",function(){var tabs=document.querySelector(".tabs");setTimeout(function(){if(tabs.getBoundingClientRect().top<0||window.scrollY>tabs.offsetTop)window.scrollTo(0,tabs.offsetTop);},0);});});
+  window.addEventListener("hashchange",go); go();
+})();
+</script>

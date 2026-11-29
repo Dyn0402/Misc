@@ -141,3 +141,42 @@ opens past it. Live as the "Folding table" tab: https://dylan-neff.web.cern.ch/m
 ## Greek passport Paris watcher — moved 2026-11-18
 
 Moved to the private repo `Dyn0402/consulate_tracker` (`~/PycharmProjects/consulate_tracker`), with its HANDOFF. The Pi service now runs from `~/consulate_tracker/checkers/greek_paris`.
+
+## December visit plan (Brianna & Phil) — updated 2026-11-29 (dylan-MS-7C84)
+
+**Resume:** Trip-plan artifact for Brianna & Phil, 6–15 Dec. Apply their next change, rebuild, republish to the same URL.
+
+**Goal:** One shareable page for the visit: who is where, hour by hour, a map with photos and routes, the itinerary, a budget with checkboxes, and a to-do list. It lives at https://claude.ai/artifact/RRTHXU72raxsLB9BG53HyL (shared as "anyone with the link").
+
+**Done:**
+- Built the page and published it through version 9. The source is in `december_visit/`, and the README there says how to rebuild and publish it.
+- The current plan:
+  - Sun 6: they land on DL98 at CDG 2E, 08:40. We pick them up by car. The Seine boat that evening is a maybe, because of jet lag.
+  - Mon 7: Noah Kahan at the Accor Arena (they go, we skip).
+  - Tue 8: morning Eurostar to Dortmund, then two nights there.
+  - Wed 9: BVB vs Inter, kick-off 21:00. Dylan and Alexandra take the TGV Lyria to Geneva (9–11 Dec).
+  - Thu 10: train to Amsterdam, two nights there.
+  - Sat 12: morning Eurostar back to Gare du Nord, where we pick them up by car and drive straight to Chambord. The night is in Amboise.
+  - Sun 13: Chenonceau and Amboise, then home.
+  - Mon 14: Chartres, with Dylan driving. Alexandra might join for dinner.
+  - Tue 15: they take the RER B to CDG for DL97 at 12:10.
+- Workdays: Alexandra works at CEA on Mondays and Tuesdays. Dylan works from home on those days, except the Chartres day.
+
+**In progress / where it stopped:**
+- Nothing half-done. Their bookings (Dortmund and Amsterdam hotels and trains, the Saturday Eurostar time) are still unknown.
+
+**Next steps:**
+1. When Brianna sends booking times (especially the Saturday Eurostar arrival), update `visit_template.html`, rebuild and republish.
+2. Book the Amboise rooms for Sat 12 Dec, and check this year's Christmas evening openings at the châteaux.
+
+**Gotchas / decisions:**
+- Their Delta flights are only on Dylan's Google Calendar, and the descriptions say the times come from the schedule. A calendar `search_events` for "flight" missed them, while `list_events` over the date range found them.
+- Saturday 12 Dec is tight. If their train arrives after about noon, skip Chambord and drive straight to Amboise.
+- No other evening has all four of us free in Paris, so if Sunday 6 is too much, the Seine boat is skipped.
+- The publish tool only reads supporting files from the working directory, not from the job's tmp folder. To publish, copy `img/` somewhere inside the repo first.
+- The budget ticks are saved per browser (localStorage). They are not shared between Dylan and Brianna.
+
+**Key files & commands:**
+- `december_visit/visit_template.html` — page source (edit this)
+- `december_visit/build_map.py` — draws the SVG maps (needs the Natural Earth files, see the README)
+- `december_visit/december-visit.html` — the built page that gets published

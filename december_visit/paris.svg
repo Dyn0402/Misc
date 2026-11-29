@@ -1,0 +1,19 @@
+<svg viewBox="0 0 640 421" class="map-svg" role="group" aria-label="Map of central Paris">
+<rect width="640" height="421" class="m-land"/>
+<path class="m-seine" d="M13.2,370.8 L41.2,338.1 L60.5,282.6 L76.3,259.9 L111.8,222.5 L135.0,193.1 L173.2,175.1 L226.2,168.4 L252.5,168.4 L293.3,191.8 L331.0,205.1 L347.6,211.8 L380.5,221.2 L418.6,244.5 L426.5,261.3 L458.1,302.7 L498.4,334.8 L558.9,390.2 L604.9,417.6 L648.8,434.3"/>
+<path class="r r-cruise" d="M135.0,193.1 L173.2,175.1 L226.2,168.4 L252.5,168.4 L293.3,191.8 L331.0,205.1 L347.6,211.8 L380.5,221.2 L418.6,244.5 L426.5,261.3"/>
+<path class="r r-metro" d="M511.1,336.8 L487.9,298.7 L372.6,187.1"/>
+<path class="r r-rer" d="M372.6,187.1 L341.9,286.6 L306.8,367.5 L293.7,434.3"/>
+<path class="r r-rer" d="M372.6,187.1 L409.0,54.1 L447.1,-6.7"/>
+<text class="m-note" x="304" y="411">RER B to Palaiseau ↓</text>
+<text class="m-note" x="453" y="7">RER B to CDG ↑</text>
+<text class="m-river-label" x="49" y="318">Seine</text>
+<text class="m-note" x="252" y="190" text-anchor="middle">Cruise loop</text>
+<text class="m-note" x="438" y="253">Metro 14</text>
+<g class="pin pin-pin" data-k="eiffel" tabindex="0" role="button" aria-label="Bateaux Parisiens"><circle cx="138.1" cy="195.8" r="14" class="hit"/><circle cx="138.1" cy="195.8" r="5" class="dot"/><text x="128.1" y="215.8" text-anchor="middle">Bateaux Parisiens</text></g>
+<g class="pin pin-pin" data-k="alma" tabindex="0" role="button" aria-label="Bateaux-Mouches"><circle cx="169.6" cy="168.4" r="14" class="hit"/><circle cx="169.6" cy="168.4" r="5" class="dot"/><text x="169.6" y="156.4" text-anchor="middle">Bateaux-Mouches</text></g>
+<g class="pin pin-pin" data-k="accor" tabindex="0" role="button" aria-label="Accor Arena"><circle cx="511.1" cy="336.8" r="14" class="hit"/><circle cx="511.1" cy="336.8" r="5" class="dot"/><text x="521.1" y="350.8" text-anchor="start">Accor Arena</text></g>
+<g class="pin pin-pin" data-k="gdl" tabindex="0" role="button" aria-label="Gare de Lyon"><circle cx="487.9" cy="298.7" r="14" class="hit"/><circle cx="487.9" cy="298.7" r="5" class="dot"/><text x="497.9" y="292.7" text-anchor="start">Gare de Lyon</text></g>
+<g class="pin pin-pin" data-k="gdn" tabindex="0" role="button" aria-label="Gare du Nord"><circle cx="409.0" cy="54.1" r="14" class="hit"/><circle cx="409.0" cy="54.1" r="5" class="dot"/><text x="419.0" y="58.1" text-anchor="start">Gare du Nord</text></g>
+<g class="pin pin-small" data-k="chatelet" tabindex="0" role="button" aria-label="Châtelet"><circle cx="372.6" cy="187.1" r="14" class="hit"/><circle cx="372.6" cy="187.1" r="4" class="dot"/><text x="363.6" y="179.1" text-anchor="end">Châtelet</text></g>
+</svg>
