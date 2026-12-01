@@ -180,3 +180,25 @@ Moved to the private repo `Dyn0402/consulate_tracker` (`~/PycharmProjects/consul
 - `december_visit/visit_template.html` — page source (edit this)
 - `december_visit/build_map.py` — draws the SVG maps (needs the Natural Earth files, see the README)
 - `december_visit/december-visit.html` — the built page that gets published
+
+## Flu/Covid shots at Pharmacie la Roche — updated 2026-12-01 (DESKTOP-BCED9EL)
+
+**Resume:** Email sent asking for vaccine slots Sat 5 Dec / Mon 7 Dec AM; check Hotmail for their reply and confirm.
+
+**Goal:** Flu + Covid shot for Dylan, flu shot for Alexandra Kallitsopoulou, at Pharmacie la Roche
+(Totum), 4 Rue Henri Dunant, 91140 Villebon-sur-Yvette.
+
+**Done:**
+- No online vaccine booking exists: Doctolib page only offers GP teleconsultation; Totum "Prendre RDV" is a generic store locator.
+- Hours: Mon–Fri 9:00–12:30, 14:30–19:30; Sat 9:00–12:30, 14:30–18:30; **closed Sunday**.
+- 2026-12-01: email (French) sent from dyn0402@hotmail.com to pharmacielaroche.villebon@totum.fr,
+  cc alexakallitsopoulou@gmail.com, subject "Demande de rendez-vous : vaccins grippe et Covid".
+  Asked for Sat 5 Dec (any time) or Mon 7 Dec morning, vaccine stock, and walk-in policy.
+
+**Next steps:**
+1. Search Hotmail for their reply (hub API `?q=vaccins`); confirm the slot with them.
+2. If no reply by Thu/Fri, call 01 60 10 22 08 (flu often walk-in; Covid doses may be on set days).
+
+**Key files & commands:**
+- Doctolib: https://www.doctolib.fr/pharmacie/villebon-sur-yvette/pharmacie-la-roche
+- Totum: https://www.totum.fr/pharmacie/villebon-sur-yvette-pharmacie-la-roche
