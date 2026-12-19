@@ -43,6 +43,7 @@ Use one device throughout. The app worked better than the website.
 
 - Connect the phone by USB with USB debugging on, unlocked, with Developer options > Stay awake.
 - `./ui.sh` lists the text on the screen, and `./ui.sh X Y WAIT` taps and then lists it.
+- `ui.sh` was tidied up after the phone was unplugged, so this version has not been run on a phone yet.
 - App package: `com.mttnow.droid.transavia`. Tap positions below are for a 1080x2424 screen (Pixel 10a) and may move
   when the app changes, so read the listing before each tap.
 
